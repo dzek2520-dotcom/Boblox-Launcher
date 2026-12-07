@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BOBLOX</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff;color:#232527}
+header{position:fixed;inset:0 0 auto 0;height:56px;background:#fff;border-bottom:1px solid #e3e3e3;display:flex;align-items:center;gap:14px;padding:0 16px;z-index:5}
+.logo{font-weight:900;font-size:22px;letter-spacing:1px}
+#q{flex:1;max-width:460px;margin:0 auto;height:36px;border:1px solid #d6d6d6;border-radius:8px;padding:0 12px;font-size:14px;min-width:0;background:#f7f7f8}
+#me{border:0;background:none;font-weight:700;cursor:pointer;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav{position:fixed;top:56px;bottom:0;left:0;width:180px;border-right:1px solid #e3e3e3;padding:12px 8px;display:flex;flex-direction:column;gap:4px;background:#fff;z-index:4}
+nav a{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:8px;color:#232527;text-decoration:none;font-weight:600;font-size:15px}
+nav a.on,nav a:hover{background:#f0f1f2}
+main{margin:56px 0 0 180px;padding:22px;max-width:1300px}
+h1{font-size:24px;margin-bottom:14px}h2{font-size:18px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.card{cursor:pointer;border:0;background:none;text-align:left;font:inherit;color:inherit;min-width:0}
+.card canvas{width:100%;aspect-ratio:1;border-radius:10px;display:block;transition:filter .15s}.card:hover canvas{filter:brightness(1.08)}
+.card b{display:block;margin-top:6px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card small,.mut{color:#65686b;font-size:12px}
+.btn{border:0;border-radius:8px;background:#e9eaec;color:#232527;font-weight:700;padding:11px 18px;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn.go{background:#00b06f;color:#fff}.btn.blue{background:#0066ff;color:#fff}
+dialog{margin:auto;border:0;border-radius:14px;width:min(520px,94vw);max-height:92vh;padding:18px}dialog::backdrop{background:#0007}
+dialog canvas{width:100%;aspect-ratio:16/9;border-radius:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row .go{flex:1}
+.av{display:flex;gap:30px;flex-wrap:wrap}.fields{display:flex;flex-direction:column;gap:12px;min-width:240px}
+.fields label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.fields input,.fields select{height:36px;border:1px solid #d6d6d6;border-radius:8px;padding:0 8px;width:140px;background:#fff}
+#doll{width:220px;height:280px;background:#f2f3f5;border-radius:12px}
+@media(max-width:700px){nav{top:auto;right:0;width:auto;flex-direction:row;border:0;border-top:1px solid #e3e3e3;padding:4px 4px max(4px,env(safe-area-inset-bottom));justify-content:space-around}
+nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 10px}main{margin-left:0;padding:16px 16px 90px}.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.logo{font-size:17px}}
+</style></head><body>
+<header><div class="logo">◼ BOBLOX</div><input id="q" placeholder="Поиск игр"><button id="me"></button></header>
+<nav><a href="#home">🏠<span>Главная</span></a><a href="#games">🎮<span>Игры</span></a><a href="#avatar">🧍<span>Аватар</span></a><a href="#create">🛠<span>Студия</span></a></nav>
+<main id="m"></main><dialog id="d"></dialog>
+<script>
+const $=s=>document.querySelector(s),store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let KEY=store('bbx_key');if(!KEY){KEY=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');store('bbx_key',KEY)}
+let nick=store('bbx_name');if(!nick){nick='Игрок'+(Math.random()*9000+1000|0);store('bbx_name',nick)}
+let skin={shirt:'#1e88e5',pants:'#43a047',skin:'#ffd54f',hat:'none'};try{Object.assign(skin,JSON.parse(store('bbx_skin')||'{}'))}catch(e){}
+let games=[],err='';
+const el=(t,a={},...c)=>{const e=document.createElement(t);Object.assign(e,a);e.append(...c);return e};
+function thumb(g){const c=el('canvas',{width:320,height:320}),x=c.getContext('2d');let h=0;for(const ch of g.id)h=(h*31+ch.charCodeAt(0))%360;x.fillStyle=`hsl(${h} 55% 72%)`;x.fillRect(0,0,320,320);
+const t=g.thumb;if(t.length){const x0=Math.min(...t.map(p=>p[0]-p[2]/2)),x1=Math.max(...t.map(p=>p[0]+p[2]/2)),z0=Math.min(...t.map(p=>p[1]-p[3]/2)),z1=Math.max(...t.map(p=>p[1]+p[3]/2)),k=290/Math.max(x1-x0,z1-z0,1);
+for(const p of [...t].sort((a,b)=>a[5]-b[5])){x.fillStyle=p[4];x.fillRect(160+(p[0]-p[2]/2-(x0+x1)/2)*k,160+(p[1]-p[3]/2-(z0+z1)/2)*k,Math.max(3,p[2]*k),Math.max(3,p[3]*k))}}return c}
+const meta=g=>'🟢 '+g.online+' играет · '+(g.mode=='multi'?'мультиплеер':'соло');
+const card=g=>el('button',{className:'card',onclick:()=>open_(g)},thumb(g),el('b',{textContent:g.title}),el('small',{textContent:meta(g)}));
+function section(title,list){const m=$('#m');m.append(el('h2',{textContent:title}),list.length?el('div',{className:'grid'},...list.map(card)):el('p',{className:'mut',textContent:'Пока пусто'}))}
+function open_(g){const d=$('#d'),row=el('div',{className:'row'},el('a',{className:'btn go',textContent:'▶ Играть',href:'/studio.html?play='+g.id}),el('button',{className:'btn',textContent:'Закрыть',onclick:()=>d.close()}));
+const own=el('div',{className:'row'});
+d.replaceChildren(thumb(g),el('h2',{textContent:g.title}),el('p',{className:'mut',textContent:'Автор: '+g.author+' · '+meta(g)+(g.mode=='multi'?' · до '+g.max+' в комнате':'')+' · запусков: '+g.plays}),el('p',{textContent:g.desc}),row,own);d.showModal();
+if(!g.builtin)fetch('/api/games/'+g.id,{headers:{'x-key':KEY}}).then(r=>r.json()).then(j=>{if(j.mine)own.append(el('a',{className:'btn blue',textContent:'✎ Изменить',href:'/studio.html?edit='+g.id}),el('button',{className:'btn',textContent:'🗑 Удалить',onclick:async()=>{if(!confirm('Удалить игру?'))return;await fetch('/api/games/'+g.id,{method:'DELETE',headers:{'x-key':KEY}});d.close();load()}}))})}
+function doll(c){const x=c.getContext('2d'),r=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};x.clearRect(0,0,220,280);
+r(66,170,42,86,skin.pants);r(112,170,42,86,skin.pants);r(66,84,88,86,skin.shirt);r(30,84,34,86,skin.skin);r(156,84,34,86,skin.skin);r(82,28,56,54,skin.skin);r(95,44,7,10,'#222');r(118,44,7,10,'#222');r(98,66,24,5,'#222');
+if(skin.hat=='cap'){r(79,18,62,17,'#e53935');r(130,30,30,6,'#e53935')}if(skin.hat=='crown'){r(80,22,60,12,'#ffc107');for(const a of[80,105,130])r(a,8,10,16,'#ffc107')}if(skin.hat=='tophat'){r(70,26,80,7,'#222');r(84,0,52,28,'#222')}}
+function render(){const tab=location.hash.slice(1)||'home',m=$('#m'),q=$('#q').value.toLowerCase();m.replaceChildren();
+document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+tab));$('#me').textContent='🙂 '+nick;
+if(err)m.append(el('p',{textContent:err}));
+const f=games.filter(g=>g.title.toLowerCase().includes(q));
+if(q){section('Результаты поиска',f);return}
+if(tab=='home'){m.append(el('h1',{textContent:'Привет, '+nick+'!'}));section('Сейчас играют и популярные',[...f].sort((a,b)=>b.online-a.online||b.plays-a.plays).slice(0,12));section('Новые',f.filter(g=>!g.builtin).sort((a,b)=>b.updated-a.updated).slice(0,12))}
+else if(tab=='games'){m.append(el('h1',{textContent:'Каталог игр'}));section('Мультиплеер',f.filter(g=>g.mode=='multi'));section('Соло',f.filter(g=>g.mode=='solo'))}
+else if(tab=='create'){m.append(el('h1',{textContent:'Студия'}),el('p',{className:'mut',textContent:'Строй уровень, затем нажми «☁ Опубликовать». Удобнее всего на ПК, телефон тоже подходит.'}),el('div',{className:'row'},el('a',{className:'btn blue',textContent:'🛠 Открыть студию',href:'/studio.html'})));
+const box=el('div');m.append(box);const mine=JSON.parse(store('bbx_mine')||'[]');
+Promise.all(games.filter(g=>!g.builtin).map(g=>fetch('/api/games/'+g.id,{headers:{'x-key':KEY}}).then(r=>r.json()).then(j=>j.mine?g:null).catch(()=>null))).then(a=>{const l=a.filter(Boolean);box.append(el('h2',{textContent:'Мои игры'}),l.length?el('div',{className:'grid'},...l.map(card)):el('p',{className:'mut',textContent:'Ты ещё ничего не опубликовал'}))})}
+else{const c=el('canvas',{id:'doll',width:220,height:280}),fl=el('div',{className:'fields'});
+const field=(label,input)=>fl.append(el('label',{},label,input));
+field('Ник',el('input',{value:nick,maxLength:20,onchange:e=>{nick=e.target.value.replace(/[<>"'`&\\]/g,'').trim()||nick;store('bbx_name',nick);$('#me').textContent='🙂 '+nick}}));
+for(const[k,n]of[['shirt','Футболка'],['pants','Штаны'],['skin','Кожа']])field(n,el('input',{type:'color',value:skin[k],oninput:e=>{skin[k]=e.target.value;store('bbx_skin',JSON.stringify(skin));doll(c)}}));
+const s=el('select',{onchange:e=>{skin.hat=e.target.value;store('bbx_skin',JSON.stringify(skin));doll(c)}},...[['none','Без шляпы'],['cap','Кепка'],['crown','Корона'],['tophat','Цилиндр']].map(a=>el('option',{value:a[0],textContent:a[1]})));s.value=skin.hat;field('Шляпа',s);
+m.append(el('h1',{textContent:'Аватар'}),el('div',{className:'av'},c,fl));doll(c)}}
+async function load(){try{games=await(await fetch('/api/games')).json();err=''}catch(e){err='Сервер недоступен, обнови страницу'}render()}
+$('#q').oninput=render;$('#me').onclick=()=>location.hash='avatar';addEventListener('hashchange',()=>{$('#q').value='';render()});
+addEventListener('pageshow',load);setInterval(()=>{const t=location.hash.slice(1)||'home';if(!document.hidden&&!$('#d').open&&(t=='home'||t=='games'))load()},5000);
+</script></body></html>
